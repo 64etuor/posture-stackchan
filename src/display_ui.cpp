@@ -79,6 +79,16 @@ constexpr int kCloseTop = 208;
 // Top-right corner of the face screen opens the settings.
 constexpr int kCornerWidth = 70;
 
+// ASK button, bottom-left of the face screen. Clear of the left eye (bottom
+// y 158), the mouth (x 127-193) and the centred sub-text line (y ~226,
+// x ~97-223 at its longest), and large enough for a thumb.
+constexpr int kAskX = 8;
+constexpr int kAskY = 184;
+constexpr int kAskW = 80;
+constexpr int kAskH = 48;
+// Touch target is a little larger than the drawing.
+constexpr int kAskHitMargin = 6;
+
 M5Canvas canvas(&M5.Display);
 
 Screen current_screen = Screen::FACE;
@@ -88,6 +98,8 @@ char notice_text[160] = {0};
 char notice_label[16] = {0};
 uint16_t notice_color = 0x07FF;
 char sub_text[32] = {0};
+
+bool ask_pressed = false;
 
 bool eyes_closed = false;
 uint32_t next_blink_at_ms = 0;
@@ -147,6 +159,44 @@ void drawMouth(MouthKind kind) {
   }
 }
 
+bool askButtonVisible() {
+  if (current_screen != Screen::FACE) {
+    return false;
+  }
+  switch (current_state) {
+    case AppState::NORMAL:
+    case AppState::BAD_PENDING:
+    case AppState::MUTED:
+    case AppState::OFFLINE:
+      return true;
+    default:
+      return false;
+  }
+}
+
+void drawAskButton() {
+  const uint16_t fill = ask_pressed ? 0x07FF : 0x2945;  // cyan when held
+  const uint16_t ink = ask_pressed ? kBarTextColor : kFaceColor;
+
+  canvas.fillRoundRect(kAskX, kAskY, kAskW, kAskH, 12, fill);
+  if (!ask_pressed) {
+    canvas.drawRoundRect(kAskX, kAskY, kAskW, kAskH, 12, 0x8410);
+  }
+
+  // Microphone: capsule, cradle arc, stem and base.
+  const int mx = kAskX + 22;
+  const int my = kAskY + kAskH / 2;
+  canvas.fillRoundRect(mx - 5, my - 14, 10, 18, 5, ink);
+  canvas.fillArc(mx, my - 3, 9, 11, 0, 180, ink);
+  canvas.fillRect(mx - 1, my + 8, 3, 5, ink);
+  canvas.fillRect(mx - 6, my + 13, 13, 2, ink);
+
+  canvas.setTextDatum(middle_center);
+  canvas.setTextColor(ink);
+  canvas.setFont(&fonts::Font2);
+  canvas.drawString("ASK", kAskX + 56, my + 1);
+}
+
 void render() {
   const FaceStyle style = styleFor(current_state);
 
@@ -177,6 +227,10 @@ void render() {
   canvas.fillCircle(kWidth - 40, kBarHeight / 2, 3, kBarTextColor);
   canvas.fillCircle(kWidth - 28, kBarHeight / 2, 3, kBarTextColor);
   canvas.fillCircle(kWidth - 16, kBarHeight / 2, 3, kBarTextColor);
+
+  if (askButtonVisible()) {
+    drawAskButton();
+  }
 
   canvas.pushSprite(0, 0);
 }
@@ -387,6 +441,20 @@ Screen screen() { return current_screen; }
 
 bool hitTestSettingsCorner(int16_t x, int16_t y) {
   return y < kBarHeight && x > kWidth - kCornerWidth;
+}
+
+bool hitTestAskButton(int16_t x, int16_t y) {
+  return askButtonVisible() &&
+         x >= kAskX - kAskHitMargin && x < kAskX + kAskW + kAskHitMargin &&
+         y >= kAskY - kAskHitMargin && y < kAskY + kAskH + kAskHitMargin;
+}
+
+void setAskPressed(bool pressed) {
+  if (pressed == ask_pressed) {
+    return;
+  }
+  ask_pressed = pressed;
+  dirty = true;
 }
 
 SettingsAction hitTestSettings(int16_t x, int16_t y) {

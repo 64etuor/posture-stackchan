@@ -52,4 +52,8 @@ bool everContacted();
 // Mirrored back through GET /health.
 void setReportedState(AppState state, bool muted, uint32_t mute_remaining_ms);
 
+// Number of completed ASK button presses since boot, mirrored into /health as
+// "ask_count". The PC notices a press when the value goes up.
+void setAskCount(uint32_t count);
+
 }  // namespace commands

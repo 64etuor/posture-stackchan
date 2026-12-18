@@ -33,6 +33,7 @@ Touch (spec section 7):
 | long press (0.8 s) on the face | fire a local test alert — works offline too |
 | tap the top-right corner | open the settings screen |
 | tap a notice | dismiss it early |
+| tap the ASK button (bottom left) | counted in `/health` `ask_count`; shown in NORMAL, CHECK POSTURE, MUTED and PC OFFLINE |
 
 The settings screen adjusts volume, brightness, mute duration and the alert
 sound, all persisted to NVS and restored on boot.

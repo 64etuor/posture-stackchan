@@ -53,4 +53,13 @@ SettingsAction hitTestSettings(int16_t x, int16_t y);
 // True when (x, y) is the top-right corner that opens the settings screen.
 bool hitTestSettingsCorner(int16_t x, int16_t y);
 
+// The ASK (microphone) button in the bottom-left corner of the face screen.
+// It is only drawn, and only hit-tests true, while the face screen shows a
+// resting state (NORMAL, BAD_PENDING, MUTED, OFFLINE). During ALERT the whole
+// screen stays a mute target, and NOTICE has its own layout.
+bool hitTestAskButton(int16_t x, int16_t y);
+
+// Highlight the ASK button while a finger is on it.
+void setAskPressed(bool pressed);
+
 }  // namespace ui

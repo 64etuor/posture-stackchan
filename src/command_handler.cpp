@@ -31,6 +31,7 @@ size_t seen_next = 0;
 AppState reported_state = AppState::BOOTING;
 bool reported_muted = false;
 uint32_t reported_mute_remaining_ms = 0;
+uint32_t reported_ask_count = 0;
 
 void noteContact() {
   last_contact_ms = millis();
@@ -111,8 +112,10 @@ void handleHealth() {
   doc["brightness"] = settings::get().brightness;
   doc["ip"] = net::ipAddress();
   doc["clock_synced"] = net::epochMs() != 0;
+  doc["ask_count"] = reported_ask_count;
 
-  char buffer[256];
+  // Worst case is ~240 bytes (max-width numbers and IP); keep headroom.
+  char buffer[320];
   serializeJson(doc, buffer, sizeof(buffer));
   sendJson(200, buffer);
 }
@@ -364,5 +367,7 @@ void setReportedState(AppState state, bool muted, uint32_t mute_remaining_ms) {
   reported_muted = muted;
   reported_mute_remaining_ms = mute_remaining_ms;
 }
+
+void setAskCount(uint32_t count) { reported_ask_count = count; }
 
 }  // namespace commands

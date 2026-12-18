@@ -29,9 +29,14 @@ Base URL: `http://<CORE_S3_IP>/` (port 80). All bodies are `application/json`.
   "state": "NORMAL",
   "uptime_ms": 3821000,
   "muted": false,
-  "sound_enabled": true
+  "sound_enabled": true,
+  "ask_count": 0
 }
 ```
+
+`ask_count` is the number of completed taps on the on-screen ASK button since
+boot. The PC treats an increase as "the user pressed ASK"; it resets to 0 when
+the device restarts (compare `uptime_ms`).
 
 The PC should poll this at least every 10 s. If the CoreS3 sees no request from
 the PC for **30 s**, it switches the display to `OFFLINE` while keeping the last

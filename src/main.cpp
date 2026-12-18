@@ -47,6 +47,11 @@ uint32_t notice_deadline_ms = 0;
 
 uint32_t press_started_ms = 0;
 bool long_press_fired = false;
+
+// The current touch started on the ASK button. Counted on release, so a press
+// that is the start of a later push-to-talk gesture already has its end event.
+bool ask_held = false;
+uint32_t ask_count = 0;
 bool server_started = false;
 
 char sub_text[32] = {0};
@@ -155,6 +160,17 @@ void applySettingsAction(ui::SettingsAction action) {
 void handleTouch() {
   const auto touch = M5.Touch.getDetail();
 
+  if (ask_held && !touch.isPressed()) {
+    ask_held = false;
+    ask_count++;
+    ui::setAskPressed(false);
+    commands::setAskCount(ask_count);
+    LOG_TOUCH("ask button released after %lums (count %lu)",
+              static_cast<unsigned long>(millis() - press_started_ms),
+              static_cast<unsigned long>(ask_count));
+    return;
+  }
+
   if (touch.wasPressed()) {
     press_started_ms = millis();
     long_press_fired = false;
@@ -167,6 +183,15 @@ void handleTouch() {
 
     if (ui::hitTestSettingsCorner(touch.x, touch.y)) {
       ui::setScreen(ui::Screen::SETTINGS);
+      return;
+    }
+
+    // Takes precedence over tap-to-unmute: the button is visible while muted.
+    if (ui::hitTestAskButton(touch.x, touch.y)) {
+      ask_held = true;
+      long_press_fired = true;  // holding the button is not a test alert
+      ui::setAskPressed(true);
+      LOG_TOUCH("ask button pressed");
       return;
     }
 
