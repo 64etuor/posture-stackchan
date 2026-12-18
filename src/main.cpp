@@ -352,6 +352,16 @@ void setup() {
   LOG_BOOT("heap=%u bytes psram=%u bytes",
            static_cast<unsigned>(ESP.getFreeHeap()),
            static_cast<unsigned>(ESP.getPsramSize()));
+  // Why the last run ended. esp_reset_reason covers chip resets (panic,
+  // watchdog, brownout); the AXP2101 registers cover a full power cut, which
+  // the chip itself cannot see. Read before camera::begin() takes the bus.
+  // AXP2101 0x20 = power-on source, 0x21 = power-off source (bit 7 over-temp,
+  // 6 DCDC over-volt, 5 DCDC under-volt, 4 VBUS over-volt, 3 VSYS under-volt,
+  // 2 PWRON held low; per XPowersLib).
+  LOG_BOOT("reset reason=%d pmu on=0x%02x off=0x%02x",
+           static_cast<int>(esp_reset_reason()),
+           M5.Power.Axp2101.readRegister8(0x20),
+           M5.Power.Axp2101.readRegister8(0x21));
 
   ui::begin();
   audio::begin();

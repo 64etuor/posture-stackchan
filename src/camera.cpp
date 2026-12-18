@@ -83,9 +83,12 @@ void encoderTask(void*) {
 
     frames++;
     if (millis() - window_start >= 30000) {
-      LOG_CAM("streaming %.1f fps, last frame %u bytes",
+      LOG_CAM("streaming %.1f fps, last frame %u bytes, heap %u (min %u) psram %u",
               frames * 1000.0f / (millis() - window_start),
-              static_cast<unsigned>(len));
+              static_cast<unsigned>(len),
+              static_cast<unsigned>(ESP.getFreeHeap()),
+              static_cast<unsigned>(ESP.getMinFreeHeap()),
+              static_cast<unsigned>(ESP.getFreePsram()));
       frames = 0;
       window_start = millis();
     }
